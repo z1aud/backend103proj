@@ -9,14 +9,15 @@ export default function Home() {
   const[isComplete, setCompleted] = useState(false);
   const [assignments, setAssignments] = useState([]);
 
-  async function loadAssignments() {
+    async function loadAssignments() {
     const response = await fetch("/api/assignment");
+    const data = await response.json();
 
-    console.log("Status:", response.status);
-    console.log("Response type:", response.headers.get("content-type"));
-
-    const text = await response.text();
-    console.log("Response body:", text);
+    if (response.ok) {
+        setAssignments(data.rows);
+    } else {
+        console.log("Error loading assignments:", data);
+    }
 }
 
   useEffect(() => {
@@ -60,13 +61,17 @@ export default function Home() {
       <h2>Welcome!</h2>
       <p>Keep track of your school assignments in one place.</p>
 
-      <h2>My Assignments</h2>
-     <ul>
-      {assignments.map((assignment) => (
-        <li key={assignment.id}>
-          {assignment.assignment_name}
-        </li>
-      ))}
+    <h2>My Assignments</h2>
+
+    <ul>
+        {assignments.map((assignment) => (
+            <li key={assignment.id}>
+                <strong>{assignment.assignment_name}</strong>
+                {" "} — Due: {assignment.due_date}
+                {" "} — Hours: {assignment.hours}
+                {" "} — Completed: {assignment.is_complete ? "Yes" : "No"}
+            </li>
+        ))}
     </ul>
 
       <button onClick={() => setShowForm(true)}> 
